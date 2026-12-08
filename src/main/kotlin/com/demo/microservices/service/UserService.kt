@@ -22,15 +22,17 @@ class UserService(
             UserNotFoundException("User not found with id $id")
         }
 
-    fun save(user: User): User {
-        val operation = if (user.id == null) "CREATE" else "UPDATE"
+        fun save(user: User): User {
+        val isNew = user.id == null
         val saved = repository.save(user)
         println(">>> Salvo localmente: $saved")
 
-        sendToAudit(saved, operation)
+        
+        if (!isNew) {
+            sendToAudit(saved, "UPDATE")
+        }
         return saved
     }
-
     fun delete(id: Long) {
         val userToDelete = findById(id)
         repository.deleteById(id)
